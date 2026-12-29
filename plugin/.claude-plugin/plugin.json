@@ -1,7 +1,7 @@
 {
   "name": "yepgo",
-  "version": "1.0.0",
-  "description": "Teaches Claude to take approved tasks from your Yepgo, ask questions there and hand work in for review.",
+  "version": "1.0.1",
+  "description": "Lets Claude work from your Yepgo task board: take the tasks you approved, ask you questions there and hand work in for review. Needs the free Yepgo board for Mac, installed separately.",
   "author": {
     "name": "Yepgo contributors"
   },
@@ -13,5 +13,8 @@
     "approval"
   ],
   "homepage": "https://github.com/danielzagumennyi/yepgo",
-  "repository": "https://github.com/danielzagumennyi/yepgo"
+  "repository": "https://github.com/danielzagumennyi/yepgo",
+  "documentationUrl": "https://github.com/danielzagumennyi/yepgo#readme",
+  "supportUrl": "https://github.com/danielzagumennyi/yepgo/issues",
+  "privacyPolicyUrl": "https://github.com/danielzagumennyi/yepgo/blob/main/PRIVACY.md"
 }

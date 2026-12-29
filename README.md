@@ -25,7 +25,7 @@ If the agent needs you to do something yourself, it creates a card in “My task
 - Two agents never take the same card
 - Light and dark theme
 
-Everything runs on your Mac. Yepgo has no accounts and sends no data anywhere. When you use it with an AI agent, the agent reads the cards it works on.
+Everything runs on your Mac. Yepgo has no accounts and sends no data anywhere. When you use it with an AI agent, the agent reads the cards it works on. More in [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
