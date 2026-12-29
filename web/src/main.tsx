@@ -145,7 +145,7 @@ function App() {
       </div>
     </header>
     {offline && <p role="status" className="mx-3 mb-2 flex items-center gap-2 rounded-lg bg-minebg px-3 py-2 text-mineink"><Icon name="offline" />No connection to the board. It will refresh when the connection is back.</p>}
-    {!state.projects.length && <div className="flex flex-wrap items-center gap-3 px-3 pb-3"><p>Start by adding a project: a name and the folder it lives in.</p><button className="btn btn-main" onClick={() => setDialog('settings')}><Icon name="folder" />Add a project</button></div>}
+    {!state.projects.length && <div className="flex flex-wrap items-center gap-3 px-3 pb-3"><p>Start by adding a project. Open its folder in Claude Code and say “add this project to the board”, or add it here.</p><button className="btn btn-main" onClick={() => setDialog('settings')}><Icon name="folder" />Add a project</button></div>}
     {view === 'docs' ? docProject && <Docs project={docProject} path={q.get('doc')} go={go} />
       : <Board state={state} executor={view === 'my' ? 'me' : 'ai'} project={project} query={query} open={open} move={move} fail={setError} picked={picked} pick={pick} />}
     {picked && view !== 'docs' && <PickBar ids={picked} mac={state.mac} projects={state.projects} version={version} done={() => setPicked(null)} fail={setError}

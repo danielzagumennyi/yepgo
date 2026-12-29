@@ -15,6 +15,10 @@ Everything is in `~/.yepgo` on your Mac and stays there until you delete it. A c
 - **Your AI agent.** When an agent uses the board, it reads the cards it works on. With Claude, that text is handled by Anthropic under the terms and privacy policy of your Claude account. The "Open in Claude" buttons pass the card to the Claude app.
 - **Devices on your network**, only if you turn on phone access. It is off by default. The connection is not encrypted, and if you turn the password off, anyone on that network can open and change the board.
 
+## Downloads
+
+The installer and `yepgo update` download files from GitHub, and Node.js from nodejs.org if your Mac needs it. Your cards are never part of that. The board does not check for updates by itself.
+
 ## Questions
 
 Open an issue: https://github.com/danielzagumennyi/yepgo/issues. Issues are public, so leave private details out.

@@ -4,9 +4,9 @@ Yepgo is a task board for you and your AI agent. Claude suggests tasks, asks que
 
 ## Before you start
 
-The plugin needs the free Yepgo board, which is a separate program. It runs on a Mac with Node.js 22.13 or newer. Install it by following the [main README](https://github.com/danielzagumennyi/yepgo#install), then add your project in the board's Settings.
+The plugin needs the free Yepgo board, which is a separate program. It runs on a Mac and installs with one command from the [main README](https://github.com/danielzagumennyi/yepgo#install). That command also adds this plugin to Claude Code.
 
-Install the plugin in Claude Code:
+To add only the plugin:
 
 ```
 /plugin install yepgo --marketplace danielzagumennyi/yepgo
@@ -14,6 +14,7 @@ Install the plugin in Claude Code:
 
 ## Try it
 
+- "Add this project to the board."
 - "Take a task from the board."
 - "Put this idea on the board with two options so I can choose."
 - "Finish card 12 and hand it in with a short report."
@@ -28,8 +29,8 @@ Your cards stay in `~/.yepgo`. Nothing is sent to the Yepgo developers. Claude r
 ## If something goes wrong
 
 - **"Command not found":** the board is not installed, or `~/.local/bin` is not in your PATH. Claude also tries `~/.local/bin/yepgo`.
-- **The board does not answer:** open http://localhost:4850. If the page does not load, run `bash install.sh` again. Your cards stay.
-- **"This folder does not belong to any project":** add the folder as a project in Settings.
+- **The board does not answer:** open http://localhost:4850. If the page does not load, run the install command again. Your cards stay.
+- **"This folder does not belong to any project":** ask Claude to add this project to the board.
 
 For anything else, [open an issue](https://github.com/danielzagumennyi/yepgo/issues).
 

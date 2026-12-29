@@ -188,3 +188,15 @@ test("a choice made in chat: the AI records it in the human's words but still ca
   const mine = await post('/cards', { project: 'g', title: 'Mine', executor: 'me' }); assert.equal(cli(game, 'agreed', String(mine.id), '--text', 'do it').ok, false);
   cli(game, 'assign', 'Send the sound', '--text', 'x', '--for', String(plan)); assert.equal(cli(game, 'agreed', String(plan), '--text', 'do it').ok, false, 'waiting for a human task');
 });
+test('yepgo init: adds the folder as a project once, from a subfolder or a worktree too', async () => {
+  const names = async () => (await get('/state')).projects.map((p) => p.path), dir = path.join(tmp, 'My App'), sub = path.join(dir, 'src'), wt = path.join(tmp, 'app-wt'), plain = path.join(tmp, 'plain');
+  fs.mkdirSync(sub, { recursive: true }); fs.mkdirSync(plain); fs.writeFileSync(path.join(dir, 'a'), '');
+  const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: 'ignore' }); g('init'); g('add', 'a'); g('commit', '-m', 'x'); g('worktree', 'add', wt); const n = (await names()).length;
+  assert.match(cli(sub, 'list').out, /yepgo init/, 'an unknown folder points to init');
+  const r = cli(wt, 'init'); assert.ok(r.ok, r.out); assert.match(r.out, /My App/); assert.deepEqual((await names()).slice(n), [dir], 'the main folder, not the worktree');
+  const again = cli(sub, 'init'); assert.ok(again.ok); assert.match(again.out, /already/); assert.equal((await names()).length, n + 1);
+  assert.ok(cli(sub, 'list').ok);
+  assert.equal(cli(plain, 'init', '--name', 'My App').ok, false, 'the name is taken'); assert.ok(cli(plain, 'init', '--name', 'Other').ok); assert.equal((await names()).at(-1), plain);
+  const home = path.join(tmp, 'home'); fs.mkdirSync(home);
+  assert.equal(spawnSync('node', [path.join(root, 'dist/cli.js'), 'init'], { cwd: home, env: { ...env, HOME: home } }).status, 1, 'never the whole home folder'); assert.equal((await names()).length, n + 2);
+});

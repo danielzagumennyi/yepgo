@@ -1,13 +1,17 @@
 ---
 name: yepgo
-description: Work with the user's Yepgo task board through the yepgo command. Use when the user says to take a task, continue with the board, or mentions a board card by number, or when a project is run through Yepgo and you need a decision from the user or want to suggest a task.
+description: Work with the user's Yepgo task board through the yepgo command. Use when the user says to take a task, add this project to the board, continue with the board, or mentions a board card by number, or when a project is run through Yepgo and you need a decision from the user or want to suggest a task.
 ---
 
 # Yepgo
 
 Yepgo is a local task board. You propose and do the work; the human makes every decision and closes every task.
 
-Run `yepgo help` for the full list of commands. If the command is not found, try `~/.local/bin/yepgo`. If that is missing too, tell the user the board is not installed and stop.
+Run `yepgo help` for the full list of commands. If the command is not found, try `~/.local/bin/yepgo`. If that is missing too, tell the user the board is not installed, point them to https://github.com/danielzagumennyi/yepgo#install and stop. Do not install it yourself.
+
+## A new project
+
+When the user asks to add the project to the board, run `yepgo init` in its folder. If a command says the folder is not on the board, offer to add it and wait for a yes.
 
 ## Working on a task
 

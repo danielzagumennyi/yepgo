@@ -29,30 +29,33 @@ Everything runs on your Mac. Yepgo has no accounts and sends no data anywhere. W
 
 ## Install
 
-You need a Mac and Node.js 22.13 or newer.
+You need a Mac with macOS 13.5 or newer. Paste this into Terminal:
 
 ```
-git clone https://github.com/danielzagumennyi/yepgo.git
-cd yepgo
-bash install.sh
+curl -fsSL https://raw.githubusercontent.com/danielzagumennyi/yepgo/main/get.sh | bash
 ```
 
-The board opens at http://localhost:4850 and starts at login. To update, run `git pull` and `bash install.sh` again; your cards stay. To remove it, run `bash uninstall.sh`; your data stays in `~/.yepgo`.
+It installs the board, adds the plugin to Claude Code if you have it, and opens the board in your browser. The board starts at login. If your Mac has no suitable Node.js, the installer downloads a copy just for Yepgo. No admin password is needed.
 
-Then open Settings on the board and add a project: a name and the folder it lives in.
+Then open Claude Code in your project and say “add this project to the board”. After that, “take a task from the board”.
 
-## Teach Claude to use it
+- **Update:** `yepgo update`. Your cards stay.
+- **Remove:** `yepgo uninstall`. Your cards stay in `~/.yepgo`.
+- **Without the plugin:** end the command with `bash -s -- --no-plugin`.
+- **Another port:** end it with `YEPGO_PORT=4950 bash`.
 
-Install the plugin in Claude Code:
+If the terminal does not know the `yepgo` command, use `~/.local/bin/yepgo`.
+
+## Other agents
+
+Other agents can use the board as well: tell them to run `yepgo help`. The “Open in Claude” buttons need the Claude desktop app.
+
+To add the Claude Code plugin by hand:
 
 ```
 claude plugin marketplace add danielzagumennyi/yepgo
 claude plugin install yepgo@yepgo
 ```
-
-Now tell Claude “take a task from the board”.
-
-Other agents can use the board as well: tell them to run `yepgo help`. The “Open in Claude” buttons need the Claude desktop app.
 
 ## Where your data is
 
@@ -69,7 +72,7 @@ Turn it on in Settings. The connection is not encrypted, so use it only on a net
 
 ## Development
 
-`npm ci`, `npm run build`, `npm test`. The server is in `server/`, the interface in `web/`, the command for agents in `cli/`, the Claude Code plugin in `plugin/`.
+You need Node.js 22.13 or newer. `npm ci`, `npm run build`, `npm test`. `bash install.sh` builds this folder and installs it. `bash pack.sh` makes the files for a release: `gh release create v1.2.3 dist/release/*`. The server is in `server/`, the interface in `web/`, the command for agents in `cli/`, the Claude Code plugin in `plugin/`.
 
 ## License
 

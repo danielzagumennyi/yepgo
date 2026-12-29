@@ -1,6 +1,7 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { STATUS_NAME, type Card, type CardFull, type Project, type Status } from '../shared/types.ts';
 
@@ -25,6 +26,11 @@ const HELP = `yepgo: a task board where AI agents propose and the human decides
   yepgo done 12 --text "What was done and how to check it" [--file a.png]
                                    hand the work in for the human to review
   yepgo release 12 --text "…"      give the task up
+
+  yepgo init [--name "My app"]     add this folder to the board as a project, when the human asks
+  yepgo update                     install the latest version; cards stay
+  yepgo uninstall                  remove the board; cards stay in ~/.yepgo
+  yepgo --version
 
 The project is found from the current folder; otherwise use --project <id>.
 --text - reads the text from standard input.
@@ -63,8 +69,10 @@ function print(c: CardFull) {
 
 const { values: v, positionals } = parseArgs({ allowPositionals: true, options: {
   project: { type: 'string' }, text: { type: 'string' }, option: { type: 'string', multiple: true }, image: { type: 'string', multiple: true }, file: { type: 'string', multiple: true },
-  for: { type: 'string' }, status: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+  for: { type: 'string' }, status: { type: 'string' }, name: { type: 'string' }, version: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
 const [cmd, arg, choice] = positionals;
+const here = import.meta.dirname; // ~/.yepgo/app when installed
+if (v.version) { try { console.log(JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8')).version ?? 'dev'); } catch { console.log('dev'); } process.exit(0); }
 if (!cmd || v.help || cmd === 'help') { console.log(HELP); process.exit(0); }
 
 const text = v.text === '-' ? fs.readFileSync(0, 'utf8') : v.text ?? '';
@@ -76,17 +84,39 @@ const attach = async (id: number) => { for (const i of images) await call(`/api/
 /** The worktree identifies who holds the task. */
 const session = process.env.CLAUDE_CODE_SESSION_ID || undefined;
 const worker = git('rev-parse', '--show-toplevel') || process.cwd();
+const getProjects = async () => (await call<{ projects: Project[] }>('/api/state')).projects;
+// A git worktree shares the .git folder of the main project, even when it lives elsewhere.
+const common = () => git('rev-parse', '--path-format=absolute', '--git-common-dir');
+function projectHere(projects: Project[]): Project | undefined {
+  const dirs = [process.cwd(), common()].filter(Boolean);
+  return projects.filter((p) => dirs.some((d) => d === p.path || d.startsWith(p.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0];
+}
 async function project(): Promise<string> {
-  const { projects } = await call<{ projects: Project[] }>('/api/state');
-  if (v.project) return projects.some((p) => p.id === v.project) ? v.project : die(`No such project. Available: ${projects.map((p) => p.id).join(', ')}`);
-  // A git worktree shares the .git folder of the main project, even when it lives elsewhere.
-  const common = git('rev-parse', '--path-format=absolute', '--git-common-dir');
-  const dirs = [process.cwd(), common].filter(Boolean);
-  const hit = projects.filter((p) => dirs.some((d) => d === p.path || d.startsWith(p.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0];
-  return hit?.id ?? die(`This folder does not belong to any project on the board. Add --project: ${projects.map((p) => p.id).join(', ')}`);
+  const projects = await getProjects(), ids = projects.map((p) => p.id).join(', ');
+  if (v.project) return projects.some((p) => p.id === v.project) ? v.project : die(`No such project. Available: ${ids}`);
+  return projectHere(projects)?.id ?? die(`This folder does not belong to any project on the board. If the human wants it there, run yepgo init.${ids ? ` For another project, add --project: ${ids}` : ''}`);
+}
+async function init() {
+  const known = projectHere(await getProjects());
+  if (known) return console.log(`This folder is already on the board: ${known.name} (${known.path})`);
+  const c = common(), dir = path.basename(c) === '.git' ? path.dirname(c) : git('rev-parse', '--show-toplevel') || process.cwd();
+  if (dir === '/' || dir === fs.realpathSync(os.homedir())) die('This is not a project folder. Go to the folder of your project and run yepgo init there.');
+  const p = await call<Project>('/api/projects', { name: v.name ?? path.basename(dir), path: dir });
+  console.log(`Added to the board: ${p.name} (${p.path})\n${URL_.replace('127.0.0.1', 'localhost')}`);
+}
+/** The installer is downloaded to a file first, so a broken connection never runs half of it. */
+function update() {
+  const from = process.env.YEPGO_FROM ?? 'https://github.com/danielzagumennyi/yepgo/releases/latest/download', tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yepgo-')), sh = path.join(tmp, 'get.sh');
+  try {
+    if (spawnSync('curl', ['-fsSL', `${from}/get.sh`, '-o', sh], { stdio: 'inherit' }).status !== 0) die('Could not download the update. Check the connection and try again.');
+    process.exitCode = spawnSync('bash', [sh], { stdio: 'inherit' }).status ?? 1;
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
 switch (cmd) {
+  case 'init': await init(); break;
+  case 'update': update(); break;
+  case 'uninstall': process.exitCode = spawnSync('bash', [path.join(here, 'uninstall.sh')], { stdio: 'inherit' }).status ?? 1; break;
   case 'next': {
     const c = await call<CardFull | null>('/api/ai/next', { project: await project(), worker, session, id: arg ? num(arg) : undefined });
     if (c) print(c); else console.log('No approved tasks. Do not invent work: suggest it with yepgo ask.');
