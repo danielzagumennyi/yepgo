@@ -1,7 +1,7 @@
 {
   "name": "yepgo",
-  "version": "1.1.0",
-  "description": "Lets Claude work from your Yepgo task board: take the tasks you approved, ask you questions there and hand work in for review. Needs the free Yepgo board for Mac, installed separately.",
+  "version": "1.1.1",
+  "description": "Lets Claude work from your Yepgo task board: take the tasks you approved, ask you questions there and hand work in for review. Works with the free, open-source Yepgo board for Mac, which you install yourself.",
   "author": {
     "name": "Yepgo contributors"
   },
