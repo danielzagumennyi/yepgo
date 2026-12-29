@@ -1,0 +1,17 @@
+{
+  "name": "nodboard",
+  "version": "1.0.0",
+  "description": "Teaches Claude to take approved tasks from your Nodboard, ask questions there and hand work in for review.",
+  "author": {
+    "name": "Nodboard contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "kanban",
+    "tasks",
+    "review",
+    "approval"
+  ],
+  "homepage": "https://github.com/danielzagumennyi/nodboard",
+  "repository": "https://github.com/danielzagumennyi/nodboard"
+}
