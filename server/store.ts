@@ -50,7 +50,7 @@ export class Store {
     fs.mkdirSync(path.join(dir, 'images'), { recursive: true, mode: 0o700 });
     fs.mkdirSync(path.join(dir, 'backups'), { recursive: true, mode: 0o700 });
     for (const f of fs.readdirSync(path.join(dir, 'images'))) if (f.endsWith('.part')) fs.rmSync(path.join(dir, 'images', f)); // uploads cut short by a restart
-    this.db = new DatabaseSync(path.join(dir, 'nodboard.db'));
+    this.db = new DatabaseSync(path.join(dir, 'yepgo.db'));
     this.db.exec(`
       PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
       CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL);
@@ -243,11 +243,11 @@ export class Store {
   }
 
   // ---------- AI actions
-  /** A task belongs to the same session or the same folder: a session may move to a worktree after nodboard next. */
+  /** A task belongs to the same session or the same folder: a session may move to a worktree after yepgo next. */
   private mine(id: number, me: Agent): Card {
     const c = this.card(id);
     if (c.executor === 'me') throw new Refused(`#${id} is now handled by the human. Stop and leave its files alone.`);
-    if (c.status !== 'doing') throw new Refused(`#${id} is in “${STATUS_NAME[c.status]}”, not in progress. Stop and take the task again with nodboard next.`);
+    if (c.status !== 'doing') throw new Refused(`#${id} is in “${STATUS_NAME[c.status]}”, not in progress. Stop and take the task again with yepgo next.`);
     const { session } = this.db.prepare('SELECT session FROM cards WHERE id=?').get(id) as any;
     if (c.worker !== me.worker && !(session && session === me.session)) throw new Refused(`#${id} was taken by another agent (${c.worker ?? 'unknown'}). Stop.`);
     this.db.prepare('UPDATE cards SET worker=?, last_folder=? WHERE id=?').run(me.worker, me.worker, id);
@@ -395,10 +395,10 @@ export class Store {
     else this.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, value);
   }
   backup() {
-    const dir = path.join(this.dir, 'backups'), file = path.join(dir, `nodboard-${now().slice(0, 10)}.db`);
+    const dir = path.join(this.dir, 'backups'), file = path.join(dir, `yepgo-${now().slice(0, 10)}.db`);
     if (fs.existsSync(file)) return;
     this.db.prepare('VACUUM INTO ?').run(file);
-    const old = fs.readdirSync(dir).filter((f) => /^nodboard-.*\.db$/.test(f)).sort().slice(0, -14);
+    const old = fs.readdirSync(dir).filter((f) => /^yepgo-.*\.db$/.test(f)).sort().slice(0, -14);
     for (const f of old) fs.unlinkSync(path.join(dir, f));
   }
 }

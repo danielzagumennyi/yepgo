@@ -12,7 +12,7 @@ import './style.css';
 function Login({ done }: { done: () => void }) {
   const [password, set] = useState(''), [error, setError] = useState('');
   return <form className="mx-auto max-w-sm p-6 pt-[20dvh] space-y-3" onSubmit={async (e) => { e.preventDefault(); try { await api('/login', { password }); done(); } catch (x: any) { setError(x.message); } }}>
-    <h1 className="text-2xl font-bold">Nodboard</h1>
+    <h1 className="text-2xl font-bold">Yepgo</h1>
     <label className="block"><span className="label">Password</span><input type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => set(e.target.value)} /></label>
     {error && <p role="alert" className="text-bad">{error}</p>}<button className="btn btn-main w-full">Sign in</button></form>;
 }

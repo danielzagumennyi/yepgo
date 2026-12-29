@@ -1,9 +1,9 @@
 {
-  "name": "nodboard",
+  "name": "yepgo",
   "version": "1.0.0",
-  "description": "Teaches Claude to take approved tasks from your Nodboard, ask questions there and hand work in for review.",
+  "description": "Teaches Claude to take approved tasks from your Yepgo, ask questions there and hand work in for review.",
   "author": {
-    "name": "Nodboard contributors"
+    "name": "Yepgo contributors"
   },
   "license": "MIT",
   "keywords": [
@@ -12,6 +12,6 @@
     "review",
     "approval"
   ],
-  "homepage": "https://github.com/danielzagumennyi/nodboard",
-  "repository": "https://github.com/danielzagumennyi/nodboard"
+  "homepage": "https://github.com/danielzagumennyi/yepgo",
+  "repository": "https://github.com/danielzagumennyi/yepgo"
 }

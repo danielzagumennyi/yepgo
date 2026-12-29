@@ -4,7 +4,7 @@ import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..'), tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'board-')));
 const game = path.join(tmp, 'game'), copy = path.join(tmp, 'copy'), PORT = 5801, U = `http://127.0.0.1:${PORT}`;
-const env = { ...process.env, CLAUDE_CODE_SESSION_ID: '', NODBOARD_DIR: path.join(tmp, 'data'), NODBOARD_PORT: String(PORT), NODBOARD_OPEN: path.join(tmp, 'open.sh') };
+const env = { ...process.env, CLAUDE_CODE_SESSION_ID: '', YEPGO_DIR: path.join(tmp, 'data'), YEPGO_PORT: String(PORT), YEPGO_OPEN: path.join(tmp, 'open.sh') };
 let srv;
 const start = async () => { srv = spawn('node', ['--disable-warning=ExperimentalWarning', path.join(root, 'dist/server.js')], { env, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise((r) => srv.stdout.once('data', r)); };
 const post = async (p, b, base = U, h = {}) => { const r = await fetch(base + '/api' + p, { method: 'POST', headers: { 'x-board': '1', 'content-type': 'application/json', ...h }, body: JSON.stringify(b) }); return { code: r.status, ...(await r.json()), cookie: r.headers.get('set-cookie') }; };
@@ -12,7 +12,7 @@ const get = async (p) => (await fetch(U + '/api' + p)).json();
 const cliS = (session, cwd, ...a) => { const r = spawnSync('node', [path.join(root, 'dist/cli.js'), ...a], { cwd, env: { ...env, CLAUDE_CODE_SESSION_ID: session }, encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
 const cli = (cwd, ...a) => { const r = spawnSync('node', [path.join(root, 'dist/cli.js'), ...a], { cwd, env, encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
 before(async () => {
-  fs.writeFileSync(env.NODBOARD_OPEN, `#!/bin/sh\n[ -f '${tmp}/fail' ] && exit 1\nprintf '%s' "$1" > '${tmp}/opened'\n`, { mode: 0o755 });
+  fs.writeFileSync(env.YEPGO_OPEN, `#!/bin/sh\n[ -f '${tmp}/fail' ] && exit 1\nprintf '%s' "$1" > '${tmp}/opened'\n`, { mode: 0o755 });
   fs.mkdirSync(path.join(game, 'docs'), { recursive: true }); fs.writeFileSync(path.join(game, 'docs/A.md'), '# Hello\ntext'); fs.writeFileSync(path.join(tmp, 'secret.md'), 'secret');
   fs.symlinkSync(path.join(tmp, 'secret.md'), path.join(game, 'docs/link.md'));
   const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: game, stdio: 'ignore' });
@@ -107,7 +107,7 @@ test('“Open in Claude”: the board itself opens the link, not available from 
   const c = await post('/cards', { project: 'g', title: 'Button “A&B” $(id)', executor: 'ai' });
   assert.equal((await post(`/cards/${c.id}/open`, {})).ok, true);
   const u = new URL(fs.readFileSync(path.join(tmp, 'opened'), 'utf8')); assert.equal(u.protocol + u.host + u.pathname, 'claude:code/new');
-  assert.equal(u.searchParams.get('folder'), game); assert.match(u.searchParams.get('q'), new RegExp(`nodboard next ${c.id}`)); assert.ok(u.searchParams.get('q').includes('Button “A&B” $(id)'));
+  assert.equal(u.searchParams.get('folder'), game); assert.match(u.searchParams.get('q'), new RegExp(`yepgo next ${c.id}`)); assert.ok(u.searchParams.get('q').includes('Button “A&B” $(id)'));
   assert.equal((await post('/cards/9999/open', {})).code, 404);
   fs.writeFileSync(path.join(tmp, 'fail'), ''); const bad = await post(`/cards/${c.id}/open`, {}); assert.equal(bad.code, 409); assert.match(bad.error, /Claude/); fs.rmSync(path.join(tmp, 'fail'));
   await post('/phone', { on: true, open: true }); assert.equal((await post(`/cards/${c.id}/open`, {}, `http://127.0.0.1:${PORT + 1}`)).code, 404); await post('/phone', { on: false, open: false });
@@ -116,7 +116,7 @@ test('“Ask in Claude”: a prompt for a talk, not for work, human tasks includ
   const c = await post('/cards', { project: 'g', title: 'My own task', executor: 'me' });
   assert.equal((await post(`/cards/${c.id}/open`, { ask: true })).ok, true);
   const q = new URL(fs.readFileSync(path.join(tmp, 'opened'), 'utf8')).searchParams.get('q');
-  assert.match(q, new RegExp(`nodboard show ${c.id}`)); assert.doesNotMatch(q, /nodboard next/); assert.match(q, /do not take/i); assert.match(q, /Question: $/);
+  assert.match(q, new RegExp(`yepgo show ${c.id}`)); assert.doesNotMatch(q, /yepgo next/); assert.match(q, /do not take/i); assert.match(q, /Question: $/);
   assert.match(cli(game, 'show', String(c.id)).out, /My own task/); assert.equal((await get(`/cards/${c.id}`)).status, 'todo');
 });
 test('video: uploads and is served in ranges', async () => {
@@ -154,10 +154,10 @@ test('batch to Claude: work only on approved cards of one project, questions on 
   const a = await post('/cards', { project: 'g', title: 'First', executor: 'ai' }), b = await post('/cards', { project: 'g', title: 'Second', executor: 'ai' }), mine = await post('/cards', { project: 'g', title: 'Mine', executor: 'me' });
   const asked = () => { const u = new URL(fs.readFileSync(path.join(tmp, 'opened'), 'utf8')); return [u.searchParams.get('q'), u.searchParams.get('folder')]; };
   assert.equal((await post('/open', { ids: [b.id, a.id] })).ok, true);
-  let [q, folder] = asked(); assert.equal(folder, game); assert.ok(q.indexOf(`nodboard next ${b.id}`) >= 0 && q.indexOf(`nodboard next ${b.id}`) < q.indexOf(`nodboard next ${a.id}`), 'the order is kept'); assert.match(q, /“First”/);
+  let [q, folder] = asked(); assert.equal(folder, game); assert.ok(q.indexOf(`yepgo next ${b.id}`) >= 0 && q.indexOf(`yepgo next ${b.id}`) < q.indexOf(`yepgo next ${a.id}`), 'the order is kept'); assert.match(q, /“First”/);
   assert.match((await post('/open', { ids: [a.id, mine.id] })).error, new RegExp(`#${mine.id}`), 'an unapproved card cannot be sent to work');
   assert.equal((await post('/open', { ids: [a.id, mine.id], ask: true })).ok, true);
-  [q] = asked(); assert.ok(q.includes(`nodboard show ${a.id}`) && q.includes(`nodboard show ${mine.id}`)); assert.doesNotMatch(q, /nodboard next/); assert.match(q, /do not take/i); assert.match(q, /Question: $/);
+  [q] = asked(); assert.ok(q.includes(`yepgo show ${a.id}`) && q.includes(`yepgo show ${mine.id}`)); assert.doesNotMatch(q, /yepgo next/); assert.match(q, /do not take/i); assert.match(q, /Question: $/);
   assert.equal((await post('/open', { ids: [] })).code, 400); assert.equal((await post('/open', { ids: [a.id, 9999], ask: true })).code, 404);
   await post('/projects', { id: 'h', name: 'Other', path: copy }); const h = await post('/cards', { project: 'h', title: 'Foreign', executor: 'ai' });
   assert.equal((await post('/open', { ids: [a.id, h.id] })).code, 400); assert.equal((await post('/open', { ids: [a.id, h.id], ask: true })).ok, true);

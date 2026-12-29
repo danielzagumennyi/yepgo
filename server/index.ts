@@ -16,8 +16,8 @@ import type { Agent, Card } from '../shared/types.ts';
 import { docImage, listDocs, readDoc, searchDocs } from './docs.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.NODBOARD_PORT ?? 4850), LAN_PORT = PORT + 1;
-const store = new Store(process.env.NODBOARD_DIR ?? path.join(os.homedir(), '.nodboard'));
+const PORT = Number(process.env.YEPGO_PORT ?? 4850), LAN_PORT = PORT + 1;
+const store = new Store(process.env.YEPGO_DIR ?? path.join(os.homedir(), '.yepgo'));
 
 const listeners = new Set<() => void>();
 store.onChange = () => { for (const l of listeners) l(); };
@@ -68,11 +68,11 @@ function makeApp(lan: boolean) {
       failures = 0;
       const token = randomBytes(32).toString('hex');
       sessions.add(token); saveSessions();
-      setCookie(c, 'nodboard', token, { httpOnly: true, sameSite: 'Strict', path: '/', maxAge: 90 * 86400 });
+      setCookie(c, 'yepgo', token, { httpOnly: true, sameSite: 'Strict', path: '/', maxAge: 90 * 86400 });
       return c.json({ ok: true });
     });
     app.use('/api/*', async (c, next) => {
-      if (!store.get('open') && !sessions.has(getCookie(c, 'nodboard') ?? '')) return c.json({ error: 'Password required', login: true }, 401);
+      if (!store.get('open') && !sessions.has(getCookie(c, 'yepgo') ?? '')) return c.json({ error: 'Password required', login: true }, 401);
       await next();
     });
   }
@@ -143,14 +143,14 @@ function makeApp(lan: boolean) {
   if (!lan) {
     // Opens Claude Code on this Mac with a ready prompt or, with ask, the start of a question about the card; the human sends it. The server opens the link, not the page:
     // the Browser pane in the Claude app silently blocks claude:// links.
-    const openChat = (q: string, folder: string) => new Promise<void>((ok, bad) => execFile(process.env.NODBOARD_OPEN ?? '/usr/bin/open', [`claude://code/new?q=${encodeURIComponent(q)}&folder=${encodeURIComponent(folder)}`],
+    const openChat = (q: string, folder: string) => new Promise<void>((ok, bad) => execFile(process.env.YEPGO_OPEN ?? '/usr/bin/open', [`claude://code/new?q=${encodeURIComponent(q)}&folder=${encodeURIComponent(folder)}`],
       { timeout: 10_000 }, (e) => e ? bad(new Refused('Could not open the Claude app. Check that it is installed.')) : ok()));
-    const tool = 'If the command is not found: `~/.local/bin/nodboard`.', named = (x: Card) => `#${x.id} “${x.title.replace(/\s+/g, ' ')}”`;
+    const tool = 'If the command is not found: `~/.local/bin/yepgo`.', named = (x: Card) => `#${x.id} “${x.title.replace(/\s+/g, ' ')}”`;
     app.post('/api/cards/:id/open', async (c) => {
       const card = store.full(id(c)), { ask } = await c.req.json<any>();
       const name = named(card);
-      const q = ask ? `I want to discuss card ${name} from the task board. Read it: \`nodboard show ${card.id}\`. ${tool} Do not take it and do not change anything, just answer.\n\nQuestion: `
-        : `Take card ${name} from the board: run \`nodboard next ${card.id}\` and work on it. ${tool} Rules: \`nodboard help\`.`;
+      const q = ask ? `I want to discuss card ${name} from the task board. Read it: \`yepgo show ${card.id}\`. ${tool} Do not take it and do not change anything, just answer.\n\nQuestion: `
+        : `Take card ${name} from the board: run \`yepgo next ${card.id}\` and work on it. ${tool} Rules: \`yepgo help\`.`;
       await openChat(q, card.folder);
       return c.json({ ok: true });
     });
@@ -164,9 +164,9 @@ function makeApp(lan: boolean) {
         if (no.length) throw new Refused(`Not in “Approved”: ${no.map((x) => `#${x.id}`).join(', ')}`, 400);
         if (new Set(cards.map((x) => x.project)).size > 1) throw new Refused('Send cards from different projects separately', 400);
       }
-      const list = cards.map((x) => `- ${named(x)}: \`nodboard ${ask ? 'show' : 'next'} ${x.id}\``).join('\n');
+      const list = cards.map((x) => `- ${named(x)}: \`yepgo ${ask ? 'show' : 'next'} ${x.id}\``).join('\n');
       await openChat(ask ? `I want to discuss cards from the task board. Read each one:\n${list}\n\n${tool} Do not take them and do not change anything, just answer.\n\nQuestion: `
-        : `Do these tasks from the board one by one, in this order:\n${list}\n\nTake the next one only after handing in the current one. ${tool} Rules: \`nodboard help\`.`, store.project(cards[0].project).path);
+        : `Do these tasks from the board one by one, in this order:\n${list}\n\nTake the next one only after handing in the current one. ${tool} Rules: \`yepgo help\`.`, store.project(cards[0].project).path);
       return c.json({ ok: true });
     });
     app.post('/api/phone', async (c) => {

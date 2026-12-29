@@ -1,12 +1,12 @@
 {
-  "name": "nodboard",
-  "owner": { "name": "Nodboard contributors" },
-  "description": "Nodboard: a local task board where AI agents propose and the human decides.",
+  "name": "yepgo",
+  "owner": { "name": "Yepgo contributors" },
+  "description": "Yepgo: a local task board where AI agents propose and the human decides.",
   "plugins": [
     {
-      "name": "nodboard",
+      "name": "yepgo",
       "source": "./plugin",
-      "description": "Teaches Claude to take approved tasks from your Nodboard, ask questions there and hand work in for review."
+      "description": "Teaches Claude to take approved tasks from your Yepgo, ask questions there and hand work in for review."
     }
   ]
 }

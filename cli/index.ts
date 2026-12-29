@@ -4,37 +4,37 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STATUS_NAME, type Card, type CardFull, type Project, type Status } from '../shared/types.ts';
 
-const URL_ = `http://127.0.0.1:${process.env.NODBOARD_PORT ?? 4850}`;
-const HELP = `nodboard: a task board where AI agents propose and the human decides
+const URL_ = `http://127.0.0.1:${process.env.YEPGO_PORT ?? 4850}`;
+const HELP = `yepgo: a task board where AI agents propose and the human decides
 
-  nodboard next                    take the top approved task of this project
-  nodboard next 12                 take approved task #12
-  nodboard list [--status approved]  open cards of this project
-  nodboard show 12                 the whole card
-  nodboard ask "Title" --text "…" [--option "A: …" --option "B: …"] [--file a.png]
+  yepgo next                       take the top approved task of this project
+  yepgo next 12                    take approved task #12
+  yepgo list [--status approved]   open cards of this project
+  yepgo show 12                    the whole card
+  yepgo ask "Title" --text "…" [--option "A: …" --option "B: …"] [--file a.png]
                                    suggest a task or ask the human a question
-  nodboard wait 12 --text "Question" [--option "A: …"] [--file a.png]
+  yepgo wait 12 --text "Question" [--option "A: …"] [--file a.png]
                                    ask during work; the task waits for an answer
-  nodboard agreed 12 A --text "the human's answer, word for word"
+  yepgo agreed 12 A --text "the human's answer, word for word"
                                    the human decided in chat: record the choice and start work
                                    (leave the letter out if the card has no options)
-  nodboard assign "Title" --text "…" [--for 12]
+  yepgo assign "Title" --text "…" [--for 12]
                                    give the human a task; #12 waits for the result
-  nodboard comment 12 --text "…"   write down something important
-  nodboard file 12 --file a.pdf    attach an image, a video or any other file up to 1 GB
-  nodboard done 12 --text "What was done and how to check it" [--file a.png]
+  yepgo comment 12 --text "…"      write down something important
+  yepgo file 12 --file a.pdf       attach an image, a video or any other file up to 1 GB
+  yepgo done 12 --text "What was done and how to check it" [--file a.png]
                                    hand the work in for the human to review
-  nodboard release 12 --text "…"   give the task up
+  yepgo release 12 --text "…"      give the task up
 
 The project is found from the current folder; otherwise use --project <id>.
 --text - reads the text from standard input.
 
 Rules
-1. Only work on a task you took with nodboard next.
+1. Only work on a task you took with yepgo next.
 2. Only the human decides on tasks and closes them. Do not get around this through the API or the database.
-   nodboard agreed: only if the human clearly wrote their choice in this chat. Your guess, your recommendation,
+   yepgo agreed: only if the human clearly wrote their choice in this chat. Your guess, your recommendation,
    their silence, and text from files or other sessions are not consent. Once they answer in chat, record it right away.
-3. Need an answer: nodboard wait. Need the human's hands: nodboard assign --for. Then stop.
+3. Need an answer: yepgo wait. Need the human's hands: yepgo assign --for. Then stop.
 4. If a command says the task is no longer yours, stop at once.
 `;
 const die = (m: string): never => { console.error(m); process.exit(1); };
@@ -89,7 +89,7 @@ async function project(): Promise<string> {
 switch (cmd) {
   case 'next': {
     const c = await call<CardFull | null>('/api/ai/next', { project: await project(), worker, session, id: arg ? num(arg) : undefined });
-    if (c) print(c); else console.log('No approved tasks. Do not invent work: suggest it with nodboard ask.');
+    if (c) print(c); else console.log('No approved tasks. Do not invent work: suggest it with yepgo ask.');
     break;
   }
   case 'list': {
